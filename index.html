@@ -3,260 +3,43 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mostista · machine learning</title>
-<meta name="description" content="Mostista: machine learning projects. Current focus: machine unlearning, making a trained model forget data without retraining it.">
-<meta name="color-scheme" content="dark light">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230d1117'/%3E%3Cpath d='M8 11l6 5-6 5' fill='none' stroke='%233fb950' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M17 22h8' stroke='%23e6edf3' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
-<style>
-:root {
-  color-scheme: dark;
-  --bg: #0b0f14;
-  --panel: #111820;
-  --panel-2: #0d1319;
-  --line: #243040;
-  --text: #e8eef5;
-  --muted: #9aa7b6;
-  --green: #3fb950;
-  --blue: #58a6ff;
-  --accent: #3987e5;
-  --other: #6e7681;
-  --pill: #1b2530;
-  --glow: rgba(57, 135, 229, .16);
-  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
-  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
-}
-@media (prefers-color-scheme: light) {
-  :root {
-    color-scheme: light;
-    --bg: #f6f8fa;
-    --panel: #ffffff;
-    --panel-2: #f6f8fa;
-    --line: #d5dce4;
-    --text: #1b2129;
-    --muted: #57616d;
-    --green: #1a7f37;
-    --blue: #0969da;
-    --accent: #2a78d6;
-    --other: #8c959f;
-    --pill: #eaeef2;
-    --glow: rgba(42, 120, 214, .10);
-  }
-}
-* { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-body {
-  margin: 0; background: var(--bg); color: var(--text);
-  font: 16px/1.65 var(--sans); -webkit-font-smoothing: antialiased;
-  background-image: radial-gradient(900px 420px at 50% -120px, var(--glow), transparent 70%);
-  background-repeat: no-repeat;
-}
-a { color: var(--blue); text-decoration: none; }
-a:hover { text-decoration: underline; }
-.wrap { max-width: 900px; margin: 0 auto; padding: 0 16px; }
-
-header.top { display: flex; align-items: center; justify-content: space-between; padding: 18px 0; }
-.brand { font: 600 15px var(--mono); color: var(--text); }
-.brand b { color: var(--green); font-weight: 600; }
-.top a.gh { font: 14px var(--mono); color: var(--muted); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; }
-.top a.gh:hover { color: var(--text); text-decoration: none; border-color: var(--muted); }
-
-/* terminal: always dark, in both themes */
-.term { margin: 18px 0 8px; border: 1px solid #2b3644; border-radius: 12px; background: #0d1117; overflow: hidden;
-        box-shadow: 0 18px 50px rgba(0, 0, 0, .28); }
-.term-bar { display: flex; align-items: center; gap: 8px; padding: 12px 14px; border-bottom: 1px solid #1d2632; }
-.term-bar i { width: 12px; height: 12px; border-radius: 50%; display: block; }
-.term-bar i:nth-child(1) { background: #ff5f57; } .term-bar i:nth-child(2) { background: #febc2e; } .term-bar i:nth-child(3) { background: #28c840; }
-.term-bar span { flex: 1; text-align: center; margin-right: 52px; font: 13px var(--sans); color: #8b96a3; }
-.term-body { padding: 18px 20px 20px; font: 15px/1.8 var(--mono); color: #9aa5b1; min-height: 236px; }
-.term-body p { margin: 0; }
-.term-body .p { color: #3fb950; }
-.term-body .c { color: #e6edf3; display: inline-block; overflow: hidden; white-space: nowrap; vertical-align: bottom; }
-.term-body .dir { color: #58a6ff; }
-.cursor { display: inline-block; width: 9px; height: 18px; background: #e6edf3; vertical-align: -3px; }
-@media (prefers-reduced-motion: no-preference) {
-  .term-body .line { opacity: 0; animation: show .01s linear forwards; animation-delay: var(--at); }
-  .term-body .c { width: 0; animation: type var(--dur) steps(var(--n)) forwards; animation-delay: var(--at); }
-  .cursor { animation: blink 1.1s steps(1) infinite; }
-}
-@keyframes show { to { opacity: 1; } }
-@keyframes type { to { width: calc(var(--n) * 1ch); } }
-@keyframes blink { 50% { opacity: 0; } }
-
-.pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; }
-.pills li { font: 12.5px var(--mono); color: var(--muted); background: var(--pill); border: 1px solid var(--line);
-            border-radius: 999px; padding: 3px 11px; }
-.pills.center { justify-content: center; }
-
-h2 { font: 600 19px var(--mono); margin: 54px 0 16px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
-h2 b { color: var(--green); font-weight: 600; }
-ul.plain { margin: 0; padding-left: 20px; }
-ul.plain li { margin: 6px 0; }
-
-.card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 26px; }
-.card h3 { margin: 0; font-size: 23px; line-height: 1.3; letter-spacing: -.01em; }
-.card p { margin: 16px 0 0; }
-.lead { color: var(--text); }
-.card p strong.k { color: var(--text); }
-
-.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 22px 0 4px; }
-.stat { border: 1px solid var(--line); border-radius: 12px; padding: 16px 16px 14px; background: var(--panel-2); }
-.stat .big { font: 700 34px/1.1 var(--sans); letter-spacing: -.02em; padding-left: 12px; border-left: 4px solid var(--accent); }
-.stat .what { margin-top: 10px; font-size: 14.5px; line-height: 1.4; }
-.stat .note { margin-top: 4px; font-size: 12.5px; color: var(--muted); line-height: 1.4; }
-
-figure.chart { margin: 22px 0 0; border: 1px solid var(--line); border-radius: 12px; padding: 20px; background: var(--panel-2); }
-figure.chart figcaption .t { font-weight: 600; font-size: 17px; }
-figure.chart figcaption .s { color: var(--muted); font-size: 13.5px; margin-top: 2px; }
-.bars { margin: 18px 0 6px; display: grid; gap: 12px; }
-.row { display: grid; grid-template-columns: 190px 1fr; align-items: center; gap: 12px; border-radius: 6px; }
-.row .name { text-align: right; font-size: 14.5px; }
-.row .track { position: relative; height: 20px; border-left: 1px solid var(--line); display: flex; align-items: center; }
-.row .bar { height: 20px; background: var(--other); border-radius: 0 4px 4px 0; min-width: 3px; transition: filter .15s; }
-.row .val { margin-left: 8px; font-size: 14.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.row .aside { margin-left: 14px; font-size: 12.5px; color: var(--muted); white-space: nowrap; }
-.row.ours .name, .row.ours .val { font-weight: 600; }
-.row.ours .bar { background: var(--accent); }
-.row:hover .bar { filter: brightness(1.18); }
-.chart .foot { color: var(--muted); font-size: 12.5px; line-height: 1.55; margin-top: 12px; }
-
-details { margin-top: 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel-2); }
-details > summary { cursor: pointer; padding: 11px 16px; font-weight: 600; font-size: 15px; list-style: none; }
-details > summary::-webkit-details-marker { display: none; }
-details > summary::before { content: "▸"; color: var(--green); margin-right: 10px; font-family: var(--mono); }
-details[open] > summary::before { content: "▾"; }
-details .in { padding: 2px 16px 16px; font-size: 14.5px; }
-details .in p { margin: 0 0 12px; color: var(--muted); }
-.scroll { overflow-x: auto; }
-table { border-collapse: collapse; width: 100%; min-width: 620px; font-size: 14px; font-variant-numeric: tabular-nums; }
-th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
-th:first-child, td:first-child { text-align: left; white-space: normal; }
-th { color: var(--muted); font-weight: 500; font-size: 13px; }
-tr.ours td { font-weight: 600; background: var(--glow); }
-tr:last-child td { border-bottom: 0; }
-details ul { margin: 0; padding-left: 20px; }
-details li { margin: 8px 0; }
-
-footer { margin: 60px 0 36px; color: var(--muted); font: 13px var(--mono); text-align: center; }
-
-@media (max-width: 680px) {
-  .stats { grid-template-columns: 1fr; }
-  .card { padding: 18px; }
-  .card h3 { font-size: 20px; }
-  .term-body { font-size: 13px; padding: 14px; min-height: 250px; }
-  .row { grid-template-columns: 1fr; gap: 4px; }
-  .row .name { text-align: left; }
-  .row .aside { display: none; }
-  figure.chart { padding: 16px; }
-  h2 { margin-top: 42px; font-size: 17px; }
-}
-</style>
+<title>Mostista</title>
+<meta name="description" content="Mostista: machine learning research and projects, with measured results.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#07060a">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;500&family=Atkinson+Hyperlegible+Next:wght@400;500;700&family=Silkscreen&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
 </head>
 <body>
-<div class="wrap">
+<div class="sky" aria-hidden="true"><canvas id="sky"></canvas></div>
+<div class="shade" aria-hidden="true"></div>
 
-<header class="top">
-  <div class="brand"><b>~/</b>mostista</div>
-  <a class="gh" href="https://github.com/Mostista">github.com/Mostista</a>
+<header class="nav">
+  <a class="logo" href="#top">mostista</a>
+  <nav aria-label="Sections" id="nav-links"></nav>
 </header>
 
-<section class="term" aria-label="Terminal: who I am and what I work on">
-  <div class="term-bar"><i></i><i></i><i></i><span>mostista — zsh</span></div>
-  <div class="term-body">
-    <p class="line" style="--at:.4s"><span class="p">mostista@github:~$ </span><span class="c" style="--n:6;--dur:.45s;--at:.7s">whoami</span></p>
-    <p class="line" style="--at:1.5s">Mostista · machine learning</p>
-    <p class="line" style="--at:2.1s"><span class="p">mostista@github:~$ </span><span class="c" style="--n:13;--dur:.95s;--at:2.4s">cat focus.txt</span></p>
-    <p class="line" style="--at:3.7s">machine unlearning: making a trained model forget data, without retraining it</p>
-    <p class="line" style="--at:4.3s"><span class="p">mostista@github:~$ </span><span class="c" style="--n:12;--dur:.9s;--at:4.6s">ls projects/</span></p>
-    <p class="line" style="--at:5.8s"><a class="dir" href="#projects">unlearning-medical-images/</a></p>
-    <p class="line" style="--at:6.4s"><span class="p">mostista@github:~$ </span><span class="cursor" aria-hidden="true"></span></p>
-  </div>
-</section>
+<main id="top">
+  <div class="intro" aria-hidden="true"></div>
+  <div id="sections"></div>
+  <section class="block" id="about" aria-labelledby="about-h"></section>
+</main>
 
-<ul class="pills center" aria-label="Topics">
-  <li>machine learning</li><li>machine unlearning</li><li>computer vision</li><li>reproducible experiments</li>
-</ul>
+<footer class="foot" id="foot"></footer>
 
-<h2><b>$&gt;</b> whoami</h2>
-<ul class="plain">
-  <li>I build machine learning systems and then try hard to break my own results.</li>
-  <li>Current focus: <strong>machine unlearning</strong>, making a trained model forget part of its training data without training it again from zero.</li>
-  <li>I like numbers that survive checking: a locked test set, fixed seeds, and control experiments that change one thing at a time.</li>
-</ul>
+<dialog id="sheet" aria-labelledby="sheet-title">
+  <div class="sheet-inner" id="sheet-body"></div>
+</dialog>
 
-<h2 id="projects"><b>$&gt;</b> ls -la projects/</h2>
+<noscript><p class="noscript">Projects need JavaScript. Raw data: <a href="data/projects.js">data/projects.js</a>.</p></noscript>
 
-<article class="card">
-  <h3>Machine Unlearning for a Medical-Image Classifier</h3>
-  <ul class="pills" aria-label="About this project">
-    <li>graduate course project</li><li>team of three</li><li>fall 2026</li><li>code: private</li>
-  </ul>
-
-  <p class="lead">When someone asks for their data to be deleted, the honest fix is to retrain the model without it, which is slow and expensive. Unlearning methods try to get the same result by updating the existing model for a short time. We proposed a training objective for this and tested it on DermaMNIST, a public benchmark of skin-lesion images, with a vision transformer that had to forget 10% of its training data.</p>
-
-  <div class="stats">
-    <div class="stat"><div class="big">0.47</div><div class="what">points away from a full retrain</div><div class="note">next closest standard method: 2.85</div></div>
-    <div class="stat"><div class="big">22%</div><div class="what">of the time retraining takes</div><div class="note">18 minutes instead of 83</div></div>
-    <div class="stat"><div class="big">70 → 50</div><div class="what">attack score for the forgotten images</div><div class="note">50 means the attacker is only guessing</div></div>
-  </div>
-
-  <p><strong class="k">The idea.</strong> A model is usually far more confident on images it was trained on than on new ones. Our forget loss pushes the model's confidence on each forgotten image down to the confidence it shows on images it has never seen, class by class. A second, standard loss keeps its answers on everything else unchanged. The two are combined at every step with Priority-Constrained Descent, an existing optimiser that puts forgetting first and protects the rest.</p>
-
-  <p><strong class="k">How it was judged.</strong> The reference is a model retrained from zero without the forgotten images. A method is good if it behaves like that model on four measurements: accuracy on test images, on kept images, on forgotten images, and how well a membership inference attack can still pick out the forgotten images. The chart shows the average distance over the four.</p>
-
-  <figure class="chart">
-    <figcaption>
-      <div class="t">Distance from a fully retrained model</div>
-      <div class="s">Average gap over four measurements, in percentage points. Lower is better.</div>
-    </figcaption>
-    <div class="bars" role="list">
-      <div class="row ours" role="listitem" title="This project's method: 0.47 points from a retrained model"><div class="name">This project's method</div><div class="track"><div class="bar" style="width:3.4%"></div><span class="val">0.47</span><span class="aside">two independent retrainings differ by 0.35</span></div></div>
-      <div class="row" role="listitem" title="Amnesiac (re-implemented): 2.85 points from a retrained model"><div class="name">Amnesiac</div><div class="track"><div class="bar" style="width:20.6%"></div><span class="val">2.85</span></div></div>
-      <div class="row" role="listitem" title="NegGrad+ (re-implemented): 3.75 points from a retrained model"><div class="name">NegGrad+</div><div class="track"><div class="bar" style="width:27.2%"></div><span class="val">3.75</span></div></div>
-      <div class="row" role="listitem" title="SCRUB (re-implemented): 7.99 points from a retrained model"><div class="name">SCRUB</div><div class="track"><div class="bar" style="width:57.9%"></div><span class="val">7.99</span></div></div>
-      <div class="row" role="listitem" title="No unlearning at all: 11.85 points from a retrained model"><div class="name">No unlearning at all</div><div class="track"><div class="bar" style="width:85.9%"></div><span class="val">11.85</span></div></div>
-    </div>
-    <div class="foot">DermaMNIST, ViT-Tiny, 10% of the training data forgotten; test set, average of three seeds. The three standard methods were re-implemented by the team and run once per seed. This project's method: nine-run average (0.37 to 0.62 with one run per seed).</div>
-  </figure>
-
-  <details>
-    <summary>Full results table</summary>
-    <div class="in">
-      <p>Test set, average of three seeds. The goal in every column is to match the first row, not to be high or low.</p>
-      <div class="scroll">
-      <table>
-        <thead><tr><th>Model</th><th>Test accuracy</th><th>Kept images</th><th>Forgotten images</th><th>Attack score</th><th>Average gap</th></tr></thead>
-        <tbody>
-          <tr><td>Retrained from zero (the goal)</td><td>76.31</td><td>100.00</td><td>75.10</td><td>48.79</td><td>0</td></tr>
-          <tr><td>No unlearning at all</td><td>77.19</td><td>100.00</td><td>100.00</td><td>70.42</td><td>11.85</td></tr>
-          <tr><td>Amnesiac</td><td>74.85</td><td>99.43</td><td>70.19</td><td>44.25</td><td>2.85</td></tr>
-          <tr><td>NegGrad+</td><td>75.00</td><td>88.90</td><td>74.19</td><td>50.49</td><td>3.75</td></tr>
-          <tr><td>SCRUB</td><td>72.77</td><td>78.14</td><td>76.24</td><td>54.20</td><td>7.99</td></tr>
-          <tr class="ours"><td>This project's method</td><td>76.14</td><td>99.98</td><td>74.70</td><td>50.08</td><td>0.47</td></tr>
-          <tr><td>A second retraining, for scale</td><td>76.51</td><td>100.00</td><td>74.48</td><td>49.39</td><td>0.35</td></tr>
-        </tbody>
-      </table>
-      </div>
-    </div>
-  </details>
-
-  <details>
-    <summary>What we checked, and what we do not claim</summary>
-    <div class="in">
-      <ul>
-        <li><strong>Where the gain comes from.</strong> Control experiments kept the two losses and changed only how they are combined. A plain weighted sum with a well-chosen weight came close (0.68 to 0.82), a badly chosen weight did not (2.25), and applying the losses in separate passes failed (8.18). So the losses do most of the work; the optimiser's benefit is that its one setting did not need a search.</li>
-        <li><strong>The attack is a real one.</strong> The membership inference attack uses 64 separately trained helper models.</li>
-        <li><strong>Test set kept locked.</strong> Every choice was made on validation data; the test set was opened after the method was fixed.</li>
-        <li><strong>Limits.</strong> One dataset, one model, one forget fraction and three seeds. The three standard methods are our re-implementations, run once per seed, while our figure averages nine runs (0.37 to 0.62 with one run per seed). The method also needs about 500 labelled images the model has never seen. This is a course project report, not a peer-reviewed paper, and a low attack score is evidence of forgetting, not a guarantee.</li>
-      </ul>
-    </div>
-  </details>
-
-  <ul class="pills" aria-label="Built with" style="margin-top:20px">
-    <li>Python</li><li>PyTorch</li><li>PyTorch Lightning</li><li>Hydra</li><li>Hugging Face Transformers</li><li>scikit-learn</li><li>LaTeX</li>
-  </ul>
-</article>
-
-<footer>mostista · <a href="https://github.com/Mostista">github</a></footer>
-</div>
+<!-- Content: data/. Renderer: js/site.js. How to add a project: CLAUDE.md -->
+<script src="data/profile.js"></script>
+<script src="data/projects.js"></script>
+<script src="js/site.js"></script>
+<script src="js/blackhole.js"></script>
 </body>
 </html>
