@@ -39,9 +39,10 @@ Every project also has its own URL: `/#p/<id>`.
 
 ### Card fields
 
-Every card has the same anatomy, top to bottom: **title → summary → result → meta line**
+Every card has the same anatomy, top to bottom: **title → summary → meta line**
 (date · team · tech) with a "Details" cue if it has `blocks`. Don't add other things to cards.
-Sort order: featured, then cards with a `result`, then newest.
+Results are not shown on cards; `result` appears at the top of the opened view.
+Sort order: featured, then newest.
 
 | field | required | notes |
 |---|---|---|
@@ -50,12 +51,11 @@ Sort order: featured, then cards with a `result`, then newest.
 | `section` | yes | `research` or `projects` (ids in `PROFILE.sections`) |
 | `date` | yes | `YYYY-MM` |
 | `summary` | yes | one sentence, on the card and in the opened view |
-| `result` | no | `{ value, label }`: the one number that matters. `label` must say what it is compared to. Leave it out rather than use a weak number (e.g. "18 tables") |
+| `result` | no | `{ value, label }`, shown when the card is opened: the one number that matters. `label` must say what it is compared to. Leave it out rather than use a weak number (e.g. "18 tables") |
 | `team` | no | `'solo'` or `'team of N'`. Omit if the size is unknown |
 | `tags` | no | tech only, ≤ 2 |
 | `status` | no | e.g. `'in progress'`; omit when done |
-| `featured` | no | full-width card, sorted first. Keep to one |
-| `chart` | no | featured card only: `{ title, items: [{ label, value, hi }] }` |
+| `featured` | no | sorted first. Keep to one |
 | `skills` | no | names from `PROFILE.about.skillGroups`; links the project from About |
 | `links` | no | `[{ label, href }]`, public links only |
 | `blocks` | no | content of the opened view, below |
@@ -78,7 +78,7 @@ Sort order: featured, then cards with a `result`, then newest.
 ```
 
 Usual order: `text` (secondary numbers) / `bars` (the comparison) → `list` (method or "My part" for team work) → `fold` Limits.
-Don't repeat the card's result number in a stat tile. Vary list lengths; don't pad to three.
+Don't repeat the `result` number in a stat tile. Vary list lengths; don't pad to three.
 Put images under `assets/<project-id>/`.
 
 ### Adding a skill
@@ -96,5 +96,6 @@ Add `{ id, title }` to `PROFILE.sections`. It appears in the nav once a project 
   highlighted bars and hover. Numbers on cards are ink, not orange.
 - Fonts: Atkinson Hyperlegible Next / Mono. Silkscreen is not used for text.
 - Cards: 1px border, pixel-stepped corners (`clip-path`), no shadows, no arrows.
-- The first screen is only the black hole and the nav, on purpose. Don't add a hero.
+- The black hole is background only: dimmed (`.sky` opacity), fixed, centred. Content starts
+  right under the nav. Don't add a hero or make the black hole bigger or brighter.
 - Check mobile at 375px: no horizontal scroll (`scrollWidth === clientWidth`).

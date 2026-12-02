@@ -111,7 +111,7 @@
     R = Math.round(Math.min(W, h) * (small ? 0.15 : 0.1));
     CFG.diskOut = small ? 2.5 : 2.7;
     navRows = Math.ceil((document.querySelector('.nav')?.offsetHeight || 60) / PX);
-    baseCy = Math.round(h * 0.36);
+    baseCy = Math.round(h * 0.5);
     buildTable();
     frame(performance.now(), true);
   }
@@ -222,7 +222,7 @@
     const t = reduce.matches ? 0 : now / 1000;
 
     const cx = Math.round(W / 2);
-    const cy = Math.round(baseCy - (scrollY / PX) * 0.25);
+    const cy = baseCy;   // fixed: it stays behind the content
     const ox = cx - half, oy = cy - half;
     out.fill(PAL[0]);
 

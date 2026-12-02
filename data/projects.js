@@ -16,16 +16,6 @@ window.PROJECTS = [
     summary: 'Make a skin-lesion classifier forget 10% of its training data without retraining it.',
     result: { value: '6×', label: 'closer to retraining from scratch than the next-best method' },
     links: [{ label: 'Write-up', href: 'https://github.com/Mostista' }],
-    chart: {
-      title: 'Difference from retraining from scratch (lower is better)',
-      items: [
-        { label: 'Ours', value: 0.47, hi: true },
-        { label: 'Amnesiac', value: 2.85 },
-        { label: 'NegGrad+', value: 3.75 },
-        { label: 'SCRUB', value: 7.99 },
-        { label: 'No unlearning', value: 11.85 },
-      ],
-    },
     skills: ['PyTorch', 'Vision transformers', 'Evaluation design', 'Membership inference', 'Python', 'LaTeX'],
     blocks: [
       { type: 'text', body: ['Runs in 18 min vs. 83 min for a retrain. A membership attack on the forgotten images drops from 70% to 50% success, a coin flip.'] },

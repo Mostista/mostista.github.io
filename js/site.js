@@ -17,10 +17,9 @@
     if (!P.sections.some(s => s.id === p.section)) console.warn(`[projects] "${p.id}": unknown section "${p.section}"`);
   });
 
-  // featured first, then cards with a result (so heights match per row), then newest
+  // featured first, then newest
   const sorted = list => list.slice().sort((a, b) =>
-    (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || (b.result ? 1 : 0) - (a.result ? 1 : 0) ||
-    String(b.date).localeCompare(String(a.date)));
+    (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || String(b.date).localeCompare(String(a.date)));
 
   const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const fmtDate = d => { const [y, m] = String(d || '').split('-'); return m ? `${MONTHS[+m - 1]} ${y}` : (y || ''); };
@@ -44,36 +43,23 @@
      Same anatomy for every project, read top to bottom:
        title            what it is
        summary          one sentence
-       result           the number that matters + what it's compared to (optional)
        meta line        date · team · tech
-     A featured card is full width and also draws its `chart`.
+     Results are not on the card; they open with it.
   */
   function card(p) {
     const meta = metaSpans(p);
     return `
-      <button class="card${p.featured ? ' featured' : ''}" type="button" data-open="${esc(p.id)}">
+      <button class="card" type="button" data-open="${esc(p.id)}">
         <span class="card-main">
           <span class="card-title">${esc(p.title)}${p.status ? ` <span class="status">${esc(p.status)}</span>` : ''}</span>
           <span class="card-sum">${esc(p.summary)}</span>
-          ${p.result ? `<span class="result"><span class="v">${esc(p.result.value)}</span><span class="l">${esc(p.result.label)}</span></span>` : ''}
           <span class="card-foot"><span class="card-meta">${meta}</span>${(p.blocks || []).length ? '<span class="more">Details</span>' : ''}</span>
         </span>
-        ${p.featured && p.chart ? miniChart(p.chart) : ''}
       </button>`;
   }
 
   function metaSpans(p) {
     return [fmtDate(p.date), p.team, ...(p.tags || [])].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join('');
-  }
-
-  function miniChart(c) {
-    const max = Math.max(...c.items.map(i => i.value));
-    return `<span class="mini" aria-label="${esc(c.title)}">
-      <span class="mini-t">${esc(c.title)}</span>
-      ${c.items.map(i => `<span class="mini-row${i.hi ? ' hi' : ''}"><span class="n">${esc(i.label)}</span>
-        <span class="tr"><span class="f" style="width:${Math.max(1.5, (i.value / max) * 100).toFixed(1)}%"></span></span>
-        <span class="val">${esc(i.value)}</span></span>`).join('')}
-    </span>`;
   }
 
   /* ---------- about ---------- */
@@ -114,6 +100,7 @@
       </div>
       <h2 id="sheet-title" tabindex="-1">${esc(p.title)}</h2>
       <p class="sheet-sum">${p.summary}</p>
+      ${p.result ? `<p class="result"><span class="v">${esc(p.result.value)}</span><span class="l">${esc(p.result.label)}</span></p>` : ''}
       ${(p.links || []).length ? `<p class="sheet-links">${p.links.map(l => `<a href="${esc(l.href)}">${esc(l.label)} ↗</a>`).join('')}</p>` : ''}
       ${(p.blocks || []).map(block).join('')}`;
     if (!sheet.open) { lastFocus = document.activeElement; sheet.showModal(); }
