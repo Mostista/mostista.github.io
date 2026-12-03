@@ -3,7 +3,8 @@
  * See CLAUDE.md.
  */
 window.PROFILE = {
-  name: 'Mostista',
+  name: 'Mohammad Al Atrash',
+  handle: 'Mostista',                                 // GitHub username
   role: 'ML student · machine unlearning',           // short line next to the name in the nav
 
   links: [
@@ -17,14 +18,19 @@ window.PROFILE = {
   ],
 
   about: {
-    text: 'Machine learning student. Mostly machine unlearning; also evaluating AI agents.',
+    // One or two short paragraphs. Plain words.
+    text: [
+      'I’m Mohammad Al Atrash, a machine learning student.',
+      'Most of my work is on machine unlearning: making a trained model forget some of its data without training it again. I also build tools that run AI agents and measure how well they work.',
+    ],
     // Each skill links to the projects that list it in `skills`.
     // A skill with no project behind it is not shown.
     skillGroups: [
-      { title: 'ML', skills: ['PyTorch', 'Vision transformers', 'scikit-learn', 'Evaluation design', 'Membership inference', 'Federated learning'] },
-      { title: 'Agents', skills: ['Agent orchestration', 'Agent evaluation', 'MCP'] },
-      { title: 'Systems', skills: ['Audio fingerprinting', 'Inverted indexes', 'MILP', 'LoRaWAN', 'Grafana / InfluxDB'] },
-      { title: 'Code', skills: ['Python', 'TypeScript', 'React', 'Node.js', 'Flask', 'Java', 'SQL', 'LaTeX'] },
+      { title: 'Machine learning', skills: ['PyTorch', 'scikit-learn', 'Vision transformers', 'Federated learning'] },
+      { title: 'AI agents', skills: ['Agent orchestration', 'Agent evaluation', 'MCP'] },
+      { title: 'Data & systems', skills: ['SQL', 'Optimisation (MILP)', 'LoRaWAN', 'Grafana / InfluxDB'] },
+      { title: 'Languages', skills: ['Python', 'TypeScript', 'Java'] },
+      { title: 'Web & tools', skills: ['React', 'Node.js', 'Flask', 'LaTeX'] },
     ],
   },
 };
