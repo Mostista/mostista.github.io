@@ -9,23 +9,23 @@ window.PROJECTS = [
 
   {
     id: 'unlearning',
-    title: 'Machine unlearning for medical images',
+    title: 'Machine unlearning for image classifiers',
     section: 'research',
     featured: true,
     date: '2026-11',
     team: 'team of 3',
     tags: ['PyTorch'],
-    summary: 'A way to make a skin-lesion classifier forget 10% of its training data without retraining it.',
+    summary: 'Making an image classifier forget 10% of its training data, without retraining it.',
     repo: { url: 'https://github.com/Mostista/pcd-unlearning-dermamnist', private: true },
-    thumb: { src: 'assets/unlearning/thumb.jpg' },   // card picture (default: first of `images`)
+    thumb: { src: 'assets/unlearning/pcd-geometry.png', invert: true, fit: 'contain' },   // card picture (default: first of `images`)
     links: [{ label: 'Read the write-up', href: 'https://github.com/Mostista/Mostista#machine-unlearning-for-a-medical-image-classifier' }],
     overview: [
       'When someone asks for their data to be deleted, the safe fix is to retrain the model without it, which is slow.',
-      'Our method briefly updates the existing model until it behaves like one that never saw the data.',
+      'We proposed a forget loss that makes the model as unsure about forgotten images as about unseen images of the same class. We used it with a standard retain loss to update the already-trained model. We tested it on DermaMNIST, a public set of skin-lesion photos.',
     ],
-    result: { value: '6× closer', label: 'to a full retrain than the best published method we tested (a gap of 0.47 points vs. 2.85)' },
+    result: { value: '0.47 vs. 2.85', label: 'average gap to a retrained model, in points: ours vs. the best of three re-implemented methods (lower is better)' },
     results: [
-      { type: 'bars', title: 'Gap to a model retrained from scratch (accuracy points, lower is better)',
+      { type: 'bars', title: 'Gap to a model retrained from scratch (points, lower is better)',
         items: [
           { label: 'Ours', value: 0.47, highlight: true },
           { label: 'Amnesiac', value: 2.85 },
@@ -33,32 +33,35 @@ window.PROJECTS = [
           { label: 'SCRUB', value: 7.99 },
           { label: 'No unlearning', value: 11.85 },
         ],
-        note: 'Average gap across four accuracies: test images, kept images, forgotten images, and a privacy attack. Amnesiac, NegGrad+ and SCRUB are published methods. Two separate retrains differ by 0.35.' },
+        note: 'Average gap over four measurements: accuracy on test, kept and forgotten images, and a privacy-attack score. Amnesiac, NegGrad+ and SCRUB are our re-implementations, run once per seed. Ours averages three runs per seed (0.37 to 0.62 with one run per seed). Two independent retrainings differ by 0.35.' },
       { type: 'list', items: [
-        'Takes 18 minutes. Retraining takes 83.',
-        'A privacy attack can no longer tell which images were forgotten. It is right 50% of the time, the same as guessing.',
+        'Takes 18 minutes. Retraining takes 83 on the same machine.',
+        'Privacy-attack score on forgotten images: 50.1, vs. 48.8 for the retrained model. 50 means the attacker is guessing.',
       ] },
     ],
     images: [
-      { src: 'assets/unlearning/dermamnist-classes.jpg', alt: 'Seven skin-lesion photos, one per class',
-        caption: 'One image from each of the 7 classes in DermaMNIST, the public dataset we used.' },
+      { src: 'assets/unlearning/pcd-geometry.png', alt: 'Three vector diagrams: the forgetting direction (orange), the keeping direction (green) and the step actually taken (purple)',
+        caption: 'How PCD, another group’s method, picks each update step. It follows the forgetting direction (orange), adjusted (purple) so the other images (green) still improve. From our report.', invert: true },
     ],
     how: [
-      'One objective lowers the model’s confidence on forgotten images to its level on images it has never seen.',
-      'A second objective keeps predictions on all other images unchanged.',
-      'An existing optimiser, Priority-Constrained Descent, puts forgetting first and protects the rest.',
+      'Forget loss (our proposal): lowers the model’s confidence on each forgotten image to its level on never-seen images of the same class.',
+      'Retain loss (standard): keeps predictions on all other images unchanged.',
+      'Priority-Constrained Descent (PCD), another group’s method, combines the two in every step.',
+      'Without PCD, a plain weighted sum of the two losses gives 0.68 to 0.82. Most of the gain comes from the losses.',
     ],
     skills: ['PyTorch', 'Vision transformers', 'Python', 'LaTeX'],
     limits: [
-      'One dataset, one model, three seeds.',
-      'Needs extra labelled images the model never trained on.',
-      'Baselines are our own re-implementations.',
+      'One dataset, one model (ViT-Tiny, a small vision transformer), 10% forgotten, three seeds. No statistical test.',
+      'The attack score is evidence of forgetting, not a privacy guarantee.',
+      'Needs 503 labelled images the model never trained on.',
+      'Baselines are our re-implementations, run once per seed. Ours ran 3 times per seed.',
+      'A course project report, not peer reviewed.',
     ],
     more: [
-      { type: 'table', title: 'Accuracy (%) per image group, average of 3 seeds. Attack: how often the attack is right on forgotten images. Gap: average distance to the retrain.',
+      { type: 'table', title: 'Scores (%) per image group, average of 3 seeds. Attack: privacy-attack score (50 = guessing). Gap: average distance to the retrained model.',
         columns: ['Model', 'Test', 'Kept', 'Forgotten', 'Attack', 'Gap'],
         rows: [
-          ['Retrain (target)', '76.31', '100.00', '75.10', '48.79', '0'],
+          ['Retrained (target)', '76.31', '100.00', '75.10', '48.79', '0'],
           ['No unlearning', '77.19', '100.00', '100.00', '70.42', '11.85'],
           ['Amnesiac', '74.85', '99.43', '70.19', '44.25', '2.85'],
           ['NegGrad+', '75.00', '88.90', '74.19', '50.49', '3.75'],
@@ -82,7 +85,7 @@ window.PROJECTS = [
       'Claude models wrote tests for 15 small programs, each described as a state machine (states and the moves between them). I compared one prompt with three multi-agent setups.',
       'A test suite scores by how many deliberately planted bugs it catches.',
     ],
-    result: { value: '44.9% → 77.9%', label: 'planted bugs caught by Claude Sonnet when a second agent reviews its tests. The no-AI algorithm catches 81.1%. Only Opus beats it.' },
+    result: { value: '44.9% → 77.9%', label: 'share of planted bugs Claude Sonnet catches, alone vs. with a second agent reviewing its tests. A standard no-AI algorithm catches 81.1%. Claude Opus beats it in every setup we ran.' },
     results: [
       { type: 'table', title: 'Bugs caught by each Claude model (%), higher is better',
         columns: ['Setup', 'Sonnet', 'Opus'],
@@ -101,7 +104,7 @@ window.PROJECTS = [
     ],
     images: [
       { src: 'assets/fsm-agents/pipeline.png', alt: 'Diagram: agent 1 designs tests, a tool runs them, agent 2 reviews and sends instructions back, up to 3 rounds',
-        caption: 'The winning setup: one agent designs tests, a second reviews them, for up to 3 rounds. “Mutation score” is the share of planted bugs caught.', invert: true },
+        caption: 'The winning setup: one agent designs tests, a second reviews them, for up to 3 rounds.', invert: true },
     ],
     how: [
       'A Python tool simulates each program, plants bugs and scores the tests.',
@@ -165,7 +168,7 @@ window.PROJECTS = [
     tags: ['LaTeX'],
     summary: 'A literature review of methods that make models forget data, and what each one guarantees.',
     overview: [
-      'A written review of the field, for readers who need to choose a method: how much each one costs, and how close it gets to a full retrain.',
+      'Written for readers choosing a method. For each one, it covers the cost and how close the result gets to a full retrain.',
     ],
     images: [
       { src: 'assets/unlearning-survey/silo.png', alt: 'Diagram: a language model trained on low-risk data, with high-risk data kept in a separate searchable store',
@@ -185,11 +188,10 @@ window.PROJECTS = [
     status: 'in progress',
     team: 'solo',
     tags: ['Python'],
-    summary: 'An app that names the Quran reciter from a few seconds of audio, the way Shazam names songs.',
+    summary: 'An app that finds which known recording a few seconds of Quran audio come from, and names its reciter.',
     repo: { url: 'https://github.com/Mostista/ReciterProject', private: true },
     overview: [
-      'Record a few seconds of a recitation on a phone, and the app names the reciter.',
-      'It matches audio fingerprints against an index of known recordings, like Shazam does for songs.',
+      'Record a few seconds of a recitation on a phone. The app looks it up in an index of known recordings, like Shazam does for songs, and names the reciter.',
     ],
     result: { value: '91.9%', label: 'of 5-second clips named correctly. The rest get “no match”, never a wrong name.' },
     results: [
@@ -205,7 +207,6 @@ window.PROJECTS = [
       { type: 'list', items: [
         'Wrong names: 0 in 61,920 test clips.',
         'Real recordings made in a car: 99% of 130 clips correct.',
-        'One lookup takes 1.5 ms.',
       ] },
     ],
     how: [
@@ -219,7 +220,7 @@ window.PROJECTS = [
     ],
     more: [
       { type: 'list', items: [
-        'One lookup took 2.6 s in the first version.',
+        'One lookup takes 1.5 ms, down from 2.6 s in the first version.',
         'Compression cut the index size by 35%.',
       ] },
     ],

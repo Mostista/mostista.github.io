@@ -17,17 +17,26 @@
 <div class="sky" aria-hidden="true"><canvas id="sky"></canvas></div>
 <div class="shade" aria-hidden="true"></div>
 
-<header class="nav">
-  <h1 class="logo-h"><a class="logo" href="#top">Mohammad Al Atrash</a></h1>
-  <nav aria-label="Sections" id="nav-links"></nav>
-</header>
+<div class="spot" aria-hidden="true"></div>
 
-<main id="top">
-  <div id="sections"></div>
-  <section class="block" id="about" aria-labelledby="about-h"></section>
-</main>
+<div class="wrap">
+  <header class="side" id="top">
+    <div class="side-top">
+      <h1 class="name"><a href="#top">Mohammad Al Atrash</a></h1>
+      <p class="role" id="role"></p>
+      <p class="tagline" id="tagline"></p>
+      <nav class="side-nav" aria-label="Sections" id="nav-links"></nav>
+    </div>
+    <div class="side-bottom" id="side-bottom"></div>
+  </header>
 
-<footer class="foot" id="foot"></footer>
+  <main id="main">
+    <div id="sections"></div>
+    <section class="block" id="papers" aria-labelledby="papers-h"></section>
+    <section class="block" id="about" aria-labelledby="about-h"></section>
+    <footer class="foot" id="foot"></footer>
+  </main>
+</div>
 
 <dialog id="sheet" aria-labelledby="sheet-title">
   <div class="sheet-inner" id="sheet-body"></div>

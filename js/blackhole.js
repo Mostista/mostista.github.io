@@ -88,7 +88,7 @@
   const ctx = canvas.getContext('2d', { alpha: false });
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 
-  let PX, W, H, R, image, out, baseCy, lastW = 0, navRows = 16;
+  let PX, W, H, R, image, out, baseCy, baseCx = null, lastW = 0, navRows = 0;
   // lookup table around the hole (side × side, centred)
   let side, half, kind, still, anim;
   // kind: 0 = sky (stars may show), 1 = opaque static, 2 = animated
@@ -108,10 +108,19 @@
     canvas.style.height = H * PX + 'px';
     image = ctx.createImageData(W, H);
     out = new Uint32Array(image.data.buffer);
-    R = Math.round(Math.min(W, h) * (small ? 0.15 : 0.1));
+
     CFG.diskOut = small ? 2.5 : 2.7;
-    navRows = Math.ceil((document.querySelector('.nav')?.offsetHeight || 60) / PX);
-    baseCy = Math.round(h * 0.5);
+    // Desktop: centre it in the side column's empty middle, so it isn't cut by the panels.
+    const side = innerWidth >= 1024 ? document.querySelector('.side') : null;
+    const sr = side && side.getBoundingClientRect();
+    baseCx = sr ? Math.round((sr.left + sr.width / 2) / PX) : null;
+    R = Math.round(Math.min(W, h) * (small ? 0.15 : sr ? 0.075 : 0.1));
+    // below the section nav, above the GitHub line
+    const nav = sr && side.querySelector('.side-nav'), foot = sr && side.querySelector('.side-bottom');
+    baseCy = sr && nav && foot
+      ? Math.round(Math.max((nav.getBoundingClientRect().bottom + foot.getBoundingClientRect().top) / 2 + 20,
+                            nav.getBoundingClientRect().bottom + 32 + R * 1.6 * PX) / PX)
+      : Math.round(h * 0.5);
     buildTable();
     frame(performance.now(), true);
   }
@@ -221,7 +230,7 @@
     last = now;
     const t = reduce.matches ? 0 : now / 1000;
 
-    const cx = Math.round(W / 2);
+    const cx = baseCx ?? Math.round(W / 2);
     const cy = baseCy;   // fixed: it stays behind the content
     const ox = cx - half, oy = cy - half;
     out.fill(PAL[0]);

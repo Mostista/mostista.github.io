@@ -27,72 +27,77 @@
   const fmtDate = d => { const [y, m] = String(d || '').split('-'); return m ? `${MONTHS[+m - 1]} ${y}` : (y || ''); };
   const publicRepo = p => p.repo && !p.repo.private ? p.repo.url : '';
 
-  /* ---------- nav ---------- */
+  /* ---------- side column: name, nav, what I'm building, GitHub ---------- */
   const live = P.sections.filter(s => PROJECTS.some(p => p.section === s.id));
-  $('.logo').innerHTML = `${esc(P.name)}${P.role ? `<span class="role">${esc(P.role)}</span>` : ''}`;
-  $('#nav-links').innerHTML =
-    live.map(s => `<a href="#${esc(s.id)}">${esc(s.title)}</a>`).join('') +
-    `<a href="#about">About</a>` +
-    P.links.map(l => `<a href="${esc(l.href)}">${esc(l.label)} ↗</a>`).join('');
+  const navItems = [...live, ...((P.papers || []).length ? [{ id: 'papers', title: 'Papers' }] : []), { id: 'about', title: 'About' }];
+  $('#role').textContent = P.role || '';
+  $('#tagline').textContent = P.tagline || '';
+  $('#nav-links').innerHTML = navItems.map(s => `<a href="#${esc(s.id)}" data-nav="${esc(s.id)}"><span class="ln"></span>${esc(s.title)}</a>`).join('');
 
-  /* ---------- sections ---------- */
+  const building = sorted(PROJECTS.filter(p => p.status === 'in progress'));
+  if (building.length) $('#tagline').insertAdjacentHTML('afterend',
+    `<p class="now"><span class="lbl">Building now</span>${building.map(p => `<a href="#p/${esc(p.id)}">${esc(p.title)}</a>`).join('')}</p>`);
+  $('#side-bottom').innerHTML = `
+    ${GH ? `<p class="gh" title="Across ${GH.repos} repositories, private ones included. Updated ${fmtDay(GH.updated)}."><strong>${GH.total}</strong> commits on GitHub in the past year</p>` : ''}
+    <p class="side-links">${P.links.map(l => `<a href="${esc(l.href)}">${esc(l.label)}${P.handle && l.label === 'GitHub' ? ` · ${esc(P.handle)}` : ''} ↗</a>`).join('')}</p>`;
+  function fmtDay(d) { const [y, m, dd] = String(d).split('-'); return `${+dd} ${MONTHS[+m - 1]} ${y}`; }
+
+  /* ---------- project sections ----------
+     Every project is one row: picture (or a date tile) · title · summary · meta · tech pills.
+     The featured project gets a wide picture on top. The whole row opens the project.
+  */
   $('#sections').innerHTML = live.map(s => `
     <section class="block" id="${esc(s.id)}" aria-labelledby="${esc(s.id)}-h">
       <h2 class="block-title" id="${esc(s.id)}-h">${esc(s.title)}</h2>
-      ${sectionBody(sorted(PROJECTS.filter(p => p.section === s.id)))}
+      <div class="list">${sorted(PROJECTS.filter(p => p.section === s.id)).map(item).join('')}</div>
     </section>`).join('');
 
-  // Projects with a picture get a card with a thumbnail; the rest go in a compact list below.
-  function sectionBody(list) {
-    const big = list.filter(thumbOf), small = list.filter(p => !thumbOf(p));
-    const reg = big.filter(p => !p.featured);
-    const last = reg.length % 2 ? reg[reg.length - 1] : null;   // spans both columns on mid-size screens
-    return `${big.length ? `<div class="grid">${big.map(p => card(p, p === last)).join('')}</div>` : ''}
-      ${small.length ? `<div class="rows">${big.length ? '<h3 class="rows-title">More</h3>' : ''}${small.map(row).join('')}</div>` : ''}`;
-  }
   function thumbOf(p) { return p.thumb || (p.images || [])[0]; }
 
-  /* ---------- the card ----------
-     Same anatomy for every project:
-       title · summary · meta line (date · team · tech) · [Code ↗] Details
-     The whole card opens the project; the Code link goes straight to the repo.
-     Results are not on the card; they are in the opened view.
-  */
-  function card(p, oddLast) {
+  function item(p) {
     const t = thumbOf(p);
+    // a picture if there is one; otherwise the left column holds the date and status, like the papers list
+    const pic = t
+      ? `<div class="thumb${t.invert ? ' inv' : ''}${t.fit === 'contain' ? ' fit' : ''}"><img src="${esc(t.src)}" alt="" loading="lazy"${t.pos ? ` style="object-position:${esc(t.pos)}"` : ''}></div>`
+      : `<p class="when">${esc(fmtDate(p.date))}${p.status ? `<span class="st">${esc(p.status)}</span>` : ''}</p>`;
+    const code = publicRepo(p);
+    const tags = [...(p.tags || []).map(esc), ...(t && p.status ? [`<span class="status">${esc(p.status)}</span>`] : [])];
     return `
-      <article class="card${p.featured ? ' featured' : ''}${oddLast ? ' odd-last' : ''}">
-        <div class="thumb${t.invert ? ' inv' : ''}${t.fit === 'contain' ? ' fit' : ''}"><img src="${esc(t.src)}" alt="" loading="lazy"></div>
-        <div class="card-body">
-          <h3 class="card-title"><button class="card-open" type="button" data-open="${esc(p.id)}">${esc(p.title)}</button></h3>
-          <p class="card-sum">${esc(p.summary)}</p>
-          ${foot(p)}
+      <article class="item${p.featured ? ' featured' : ''}${t ? '' : ' no-pic'}">
+        ${pic}
+        <div class="item-body">
+          ${p.featured ? `<span class="flag">Featured<time datetime="${esc(p.date)}"> · ${esc(fmtDate(p.date))}</time></span>` : ''}
+          <div class="item-head">
+            <h3 class="item-title"><button class="card-open" type="button" data-open="${esc(p.id)}">${esc(p.title)}<span class="go" aria-hidden="true">→</span></button></h3>
+            ${p.featured || !t ? '' : `<time datetime="${esc(p.date)}">${esc(fmtDate(p.date))}</time>`}
+          </div>
+          <p class="item-sum">${esc(p.summary)}</p>
+          ${tags.length || code ? `<p class="item-tags">${tags.join(' · ')}${code ? ` <a class="code" href="${esc(code)}">Code ↗</a>` : ''}</p>` : ''}
         </div>
       </article>`;
   }
 
-  function row(p) {
-    return `
-      <article class="row">
-        <h3 class="card-title"><button class="card-open" type="button" data-open="${esc(p.id)}">${esc(p.title)}</button></h3>
-        <p class="card-sum">${esc(p.summary)}</p>
-        ${foot(p)}
-      </article>`;
-  }
-
-  function foot(p) {
-    const code = publicRepo(p);
-    return `<div class="card-foot">
-          <span class="card-meta">${metaSpans(p, false)}</span>
-          <span class="card-act">${code ? `<a class="code" href="${esc(code)}">Code ↗</a>` : ''}<span class="more" aria-hidden="true">→</span></span>
-        </div>`;
-  }
-
-  // cards: date · status. The opened view adds team and tech tags.
+  // date · status on rows. The opened view adds team and tech tags.
   function metaSpans(p, full = true) {
     return [fmtDate(p.date), p.status, ...(full ? [p.team, ...(p.tags || [])] : [])].filter(Boolean)
       .map(x => `<span${x === p.status ? ' class="status"' : ''}>${esc(x)}</span>`).join(' ');
   }
+
+  /* ---------- papers I build on ---------- */
+  if ((P.papers || []).length) {
+    $('#papers').innerHTML = `
+      <h2 class="block-title" id="papers-h">Papers behind my projects</h2>
+      <div class="list">${P.papers.map(x => `
+        <article class="paper">
+          <p class="venue">${x.short ? `<span class="short">${esc(x.short)}</span>` : ''}${esc(x.venue)}</p>
+          <div>
+            <h3 class="paper-title"><a href="${esc(x.href)}">${esc(x.title)} <span class="go" aria-hidden="true">↗</span></a></h3>
+            <p class="item-sum">${esc(x.what)}</p>
+            <p class="used">${esc(x.used)}${byId[x.project] ? ` <a href="#p/${esc(x.project)}">${esc(byId[x.project].title)}&nbsp;→</a>` : ''}</p>
+          </div>
+        </article>`).join('')}
+      </div>`;
+  } else $('#papers').remove();
 
   /* ---------- about ---------- */
   const skillUse = new Map();
@@ -106,13 +111,9 @@
 
   $('#about').innerHTML = `
     <h2 class="block-title" id="about-h">About</h2>
-    <div class="about">
-      <div class="about-part about-intro">
-        ${[].concat(P.about.text).map(t => `<p>${t}</p>`).join('')}
-        <p class="about-links">${P.links.map(l => `<a href="${esc(l.href)}">${esc(l.label)}${P.handle && l.label === 'GitHub' ? `: ${esc(P.handle)}` : ''} ↗</a>`).join('')}</p>
-        ${GH ? activity(GH) : ''}
-      </div>
-      <div class="about-part">
+    <div class="about-intro">${[].concat(P.about.text).map(t => `<p>${t}</p>`).join('')}</div>
+    <div class="list about">
+      <div class="about-skills">
         <h3>Skills</h3>
         <dl class="skills">${groups.map(g => `
           <div class="skill-row"><dt>${esc(g.title)}</dt><dd>${g.items.map(k => {
@@ -123,17 +124,26 @@
       </div>
     </div>`;
 
-  // GitHub activity: commits in the past year (private repos included), from tools/github_stats.py
-  function activity(g) {
-    const [uy, um, ud] = g.updated.split('-');
-    return `
-        <div class="act">
-          <p class="act-num"><strong>${g.total}</strong> commits on GitHub in the past year, across ${g.repos} repos</p>
-          <p class="hint">Includes private repositories. Updated ${+ud} ${MONTHS[+um - 1]} ${uy}.</p>
-        </div>`;
+  $('#foot').innerHTML = `<p>Hand-written HTML, CSS and JavaScript, no framework. The black hole is drawn pixel by pixel on a canvas. Hosted on GitHub Pages.</p><a href="#top">Top ↑</a>`;
+
+  /* ---------- nav highlights the section on screen ---------- */
+  const navLinks = [...document.querySelectorAll('[data-nav]')];
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting) navLinks.forEach(a => a.classList.toggle('on', a.dataset.nav === e.target.id));
+    }), { rootMargin: '-35% 0px -60% 0px' });
+    navItems.forEach(s => { const el = document.getElementById(s.id); if (el) io.observe(el); });
   }
 
-  $('#foot').innerHTML = `<span>${esc(P.name)}</span><span class="foot-r">${P.links.map(l => `<a href="${esc(l.href)}">${esc(l.label)}</a>`).join('')}<a href="#top">Top ↑</a></span>`;
+  /* ---------- a faint orange glow follows the pointer, like light from the black hole ---------- */
+  const spot = $('.spot');
+  if (spot && matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) {
+    let raf = 0, x = 0, y = 0;
+    addEventListener('pointermove', e => {
+      x = e.clientX; y = e.clientY;
+      if (!raf) raf = requestAnimationFrame(() => { spot.style.setProperty('--x', x + 'px'); spot.style.setProperty('--y', y + 'px'); spot.classList.add('on'); raf = 0; });
+    }, { passive: true });
+  }
 
   /* ---------- project sheet ----------
      Fixed order, so every project reads the same way:
@@ -160,7 +170,7 @@
 
     body.innerHTML = `
       <div class="sheet-top">
-        <span class="crumb">${metaSpans(p)}</span>
+        <span class="crumb">${metaSpans(p, false)}${p.team ? ` <span>${esc(p.team)}</span>` : ''}</span>
         <button class="sheet-close" type="button" data-close>Close</button>
       </div>
       <h2 id="sheet-title" tabindex="-1">${esc(p.title)}</h2>
@@ -242,8 +252,4 @@
     }
   }
 
-  const onScroll = () => document.body.classList.toggle('scrolled', scrollY > 40);
-  addEventListener('scroll', onScroll, { passive: true });
-  addEventListener('load', onScroll);
-  onScroll();
 })();
