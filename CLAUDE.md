@@ -18,7 +18,7 @@ tools/github_stats.py  refreshes the GitHub activity numbers
 Preview locally: `python -m http.server 8765` in this folder, then open http://localhost:8765.
 Every project also has its own URL: `/#p/<id>`.
 
-Refresh the GitHub activity (commit count and calendar in About) now and then:
+Refresh the GitHub commit count (in About) now and then:
 `python tools/github_stats.py` (needs the `gh` CLI logged in as Mostista), then commit `data/github.js`.
 
 ## Adding a project
@@ -30,6 +30,10 @@ Refresh the GitHub activity (commit count and calendar in About) now and then:
 3. Pictures: pick 1–2 that show the thing itself (a screenshot, a diagram, sample data),
    not a chart that repeats `results`. Resize to ≤ 1400 px wide, save under
    `assets/<id>/`. Check them for personal paths, names, emails, IDs, keys.
+   White-background diagrams get `invert: true` (they render light-on-dark).
+   If the picture is wide or detailed, also save a **card thumbnail**: a 16:9 crop
+   (about 600×340) of the part that is readable at card size, as `assets/<id>/thumb.png`,
+   and set `thumb`. Crop the real image; never generate one.
 4. Open the page, check the card and the opened view, check the browser console
    (the renderer warns about missing fields, unknown sections and ungrouped skills).
 
@@ -53,9 +57,12 @@ Refresh the GitHub activity (commit count and calendar in About) now and then:
 
 ### The card
 
-Every card is the same: **title → summary → meta line** (date · team · tech), then
-`Code ↗` (only for a public repo) and `Details`. Nothing else goes on cards; results
-are only in the opened view.
+Projects with a picture (`thumb`, or else the first of `images`) get a card:
+**thumbnail → title → summary → meta line** (date · status), then `Code ↗`
+(only for a public repo) and an arrow. The `featured` project gets a wide card on top.
+Projects without a picture go in the "More" list under the cards (title, summary, meta).
+Nothing else goes on cards; results are only in the opened view. Tech tags show in
+the opened view only, with the team size.
 
 ### The opened view
 
@@ -89,7 +96,8 @@ Always the same parts, in this order. Empty parts are skipped.
 | `links` | no | `[{ label, href }]`, public links only (write-up, demo, paper) |
 | `result` | no | `{ value, label }`: the one number that matters. `label` says what it is compared to. Leave it out rather than use a weak number |
 | `results` | no | blocks, below |
-| `images` | no | `[{ src, alt, caption }]`; caption is one plain sentence |
+| `thumb` | no | `{ src, invert, fit }`: card picture, default first of `images`. `fit: 'contain'` shows the whole picture instead of cropping |
+| `images` | no | `[{ src, alt, caption, invert }]`; caption is one plain sentence |
 | `how` / `myPart` | no | short lists |
 | `skills` | no | names from `PROFILE.about.skillGroups`; links the project from About |
 | `limits` | no | short list |
@@ -121,11 +129,14 @@ Add `{ id, title }` to `PROFILE.sections`. It appears in the nav once a project 
 
 ## Design notes (from several rounds of harsh review)
 
-- Colours come from the black hole's palette. One accent (ember orange), used for
-  highlighted bars, the main button and hover. Headline numbers are ink, not orange.
+- Cool graphite surfaces (opaque `--panel`, 1px hairline borders, 10px radius). The black
+  hole's orange (`--ember`) is the only warm colour, used for small things only:
+  highlighted bars, the main button, "in progress", hover. Never as a large fill.
 - Fonts: Atkinson Hyperlegible Next / Mono. Section labels in the opened view are small
   uppercase mono. Silkscreen is not used for text.
-- Cards: 1px border, pixel-stepped corners (`clip-path`), no shadows.
+- Thumbnails are muted (desaturated) and come to full colour on hover. Inverted diagrams use
+  `invert(1)` + `mix-blend-mode: screen` so their background disappears.
+- Grid: 3 columns, 2 below 900px (an odd last card spans both), 1 below 600px.
 - The black hole is background only: dimmed (`.sky` opacity), fixed, centred. Content starts
   right under the nav. Don't add a hero or make the black hole bigger or brighter.
 - Check mobile at 375px: no horizontal scroll (`scrollWidth === clientWidth`).

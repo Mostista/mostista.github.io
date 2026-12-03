@@ -21,7 +21,7 @@ window.PROFILE = {
     // One or two short paragraphs. Plain words.
     text: [
       'I’m Mohammad Al Atrash, a machine learning student.',
-      'Most of my work is on machine unlearning: making a trained model forget some of its data without training it again. I also build tools that run AI agents and measure how well they work.',
+      'My research is on machine unlearning: making a trained model forget specific data without retraining it from scratch. I also build and test systems where several AI agents work together.',
     ],
     // Each skill links to the projects that list it in `skills`.
     // A skill with no project behind it is not shown.

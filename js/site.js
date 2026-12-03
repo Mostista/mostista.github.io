@@ -39,8 +39,18 @@
   $('#sections').innerHTML = live.map(s => `
     <section class="block" id="${esc(s.id)}" aria-labelledby="${esc(s.id)}-h">
       <h2 class="block-title" id="${esc(s.id)}-h">${esc(s.title)}</h2>
-      <div class="grid">${sorted(PROJECTS.filter(p => p.section === s.id)).map(card).join('')}</div>
+      ${sectionBody(sorted(PROJECTS.filter(p => p.section === s.id)))}
     </section>`).join('');
+
+  // Projects with a picture get a card with a thumbnail; the rest go in a compact list below.
+  function sectionBody(list) {
+    const big = list.filter(thumbOf), small = list.filter(p => !thumbOf(p));
+    const reg = big.filter(p => !p.featured);
+    const last = reg.length % 2 ? reg[reg.length - 1] : null;   // spans both columns on mid-size screens
+    return `${big.length ? `<div class="grid">${big.map(p => card(p, p === last)).join('')}</div>` : ''}
+      ${small.length ? `<div class="rows">${big.length ? '<h3 class="rows-title">More</h3>' : ''}${small.map(row).join('')}</div>` : ''}`;
+  }
+  function thumbOf(p) { return p.thumb || (p.images || [])[0]; }
 
   /* ---------- the card ----------
      Same anatomy for every project:
@@ -48,21 +58,39 @@
      The whole card opens the project; the Code link goes straight to the repo.
      Results are not on the card; they are in the opened view.
   */
-  function card(p) {
-    const code = publicRepo(p);
+  function card(p, oddLast) {
+    const t = thumbOf(p);
     return `
-      <article class="card">
-        <h3 class="card-title"><button class="card-open" type="button" data-open="${esc(p.id)}">${esc(p.title)}</button></h3>
-        <p class="card-sum">${esc(p.summary)}</p>
-        <div class="card-foot">
-          <span class="card-meta">${metaSpans(p)}</span>
-          <span class="card-act">${code ? `<a class="code" href="${esc(code)}">Code ↗</a>` : ''}<span class="more">Details</span></span>
+      <article class="card${p.featured ? ' featured' : ''}${oddLast ? ' odd-last' : ''}">
+        <div class="thumb${t.invert ? ' inv' : ''}${t.fit === 'contain' ? ' fit' : ''}"><img src="${esc(t.src)}" alt="" loading="lazy"></div>
+        <div class="card-body">
+          <h3 class="card-title"><button class="card-open" type="button" data-open="${esc(p.id)}">${esc(p.title)}</button></h3>
+          <p class="card-sum">${esc(p.summary)}</p>
+          ${foot(p)}
         </div>
       </article>`;
   }
 
-  function metaSpans(p) {
-    return [fmtDate(p.date), p.status, p.team, ...(p.tags || [])].filter(Boolean)
+  function row(p) {
+    return `
+      <article class="row">
+        <h3 class="card-title"><button class="card-open" type="button" data-open="${esc(p.id)}">${esc(p.title)}</button></h3>
+        <p class="card-sum">${esc(p.summary)}</p>
+        ${foot(p)}
+      </article>`;
+  }
+
+  function foot(p) {
+    const code = publicRepo(p);
+    return `<div class="card-foot">
+          <span class="card-meta">${metaSpans(p, false)}</span>
+          <span class="card-act">${code ? `<a class="code" href="${esc(code)}">Code ↗</a>` : ''}<span class="more" aria-hidden="true">→</span></span>
+        </div>`;
+  }
+
+  // cards: date · status. The opened view adds team and tech tags.
+  function metaSpans(p, full = true) {
+    return [fmtDate(p.date), p.status, ...(full ? [p.team, ...(p.tags || [])] : [])].filter(Boolean)
       .map(x => `<span${x === p.status ? ' class="status"' : ''}>${esc(x)}</span>`).join(' ');
   }
 
@@ -82,6 +110,7 @@
       <div class="about-part about-intro">
         ${[].concat(P.about.text).map(t => `<p>${t}</p>`).join('')}
         <p class="about-links">${P.links.map(l => `<a href="${esc(l.href)}">${esc(l.label)}${P.handle && l.label === 'GitHub' ? `: ${esc(P.handle)}` : ''} ↗</a>`).join('')}</p>
+        ${GH ? activity(GH) : ''}
       </div>
       <div class="about-part">
         <h3>Skills</h3>
@@ -91,36 +120,20 @@
             return `<a href="#p/${esc(ps[0].id)}" title="Used in: ${esc(ps.map(p => p.title).join(', '))}">${esc(k)}</a>`;
           }).join('')}</dd></div>`).join('')}
         </dl>
-        <p class="hint">Each skill opens a project that uses it.</p>
       </div>
-      ${GH ? activity(GH) : ''}
     </div>`;
 
-  // GitHub activity: commit count + a pixel calendar (one square per day, weeks as columns)
+  // GitHub activity: commits in the past year (private repos included), from tools/github_stats.py
   function activity(g) {
-    const start = new Date(g.start + 'T00:00:00');
-    const off = start.getDay();                    // row of the first day (Sun = 0)
-    const nz = g.days.filter(Boolean).sort((a, b) => a - b);
-    const q = f => nz[Math.floor(f * (nz.length - 1))] || 1;
-    const cut = [q(0.25), q(0.5), q(0.75)];
-    const level = n => !n ? 0 : n <= cut[0] ? 1 : n <= cut[1] ? 2 : n <= cut[2] ? 3 : 4;
-    const S = 10, G = 2, cols = Math.ceil((g.days.length + off) / 7);
-    const rects = g.days.map((n, i) => {
-      const k = i + off, d = new Date(start); d.setDate(d.getDate() + i);
-      return `<rect x="${Math.floor(k / 7) * (S + G)}" y="${(k % 7) * (S + G)}" width="${S}" height="${S}" class="l${level(n)}"><title>${n} commit${n === 1 ? '' : 's'}, ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}</title></rect>`;
-    }).join('');
     const [uy, um, ud] = g.updated.split('-');
     return `
-      <div class="about-part">
-        <h3>GitHub activity</h3>
-        <p class="act-num"><strong>${g.total}</strong> commits in the past year, across ${g.repos} repositories</p>
-        <div class="cal-wrap"><svg class="cal" viewBox="0 0 ${cols * (S + G) - G} ${7 * (S + G) - G}" role="img" aria-label="${g.total} commits in the past year, by day">${rects}</svg>
-        <span class="cal-ax"><span>${MONTHS[start.getMonth()]} ${start.getFullYear()}</span><span>${MONTHS[+um - 1]} ${uy}</span></span></div>
-        <p class="hint">Most repositories are private, so GitHub’s public graph shows fewer. Updated ${+ud} ${MONTHS[+um - 1]} ${uy}.</p>
-      </div>`;
+        <div class="act">
+          <p class="act-num"><strong>${g.total}</strong> commits on GitHub in the past year, across ${g.repos} repos</p>
+          <p class="hint">Includes private repositories. Updated ${+ud} ${MONTHS[+um - 1]} ${uy}.</p>
+        </div>`;
   }
 
-  $('#foot').innerHTML = `<span>${esc(P.name)}</span>${P.links.map(l => `<a href="${esc(l.href)}">${esc(l.label)}</a>`).join('')}`;
+  $('#foot').innerHTML = `<span>${esc(P.name)}</span><span class="foot-r">${P.links.map(l => `<a href="${esc(l.href)}">${esc(l.label)}</a>`).join('')}<a href="#top">Top ↑</a></span>`;
 
   /* ---------- project sheet ----------
      Fixed order, so every project reads the same way:
@@ -216,11 +229,11 @@
         return `<div class="b">${h}<div class="table-wrap"><table>
           <thead><tr>${b.columns.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead>
           <tbody>${b.rows.map((r, i) => `<tr${[].concat(b.highlight ?? []).includes(i) ? ' class="hi"' : ''}>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody>
-          </table></div></div>`;
+          </table></div>${b.note ? `<div class="bars-note">${b.note}</div>` : ''}</div>`;
       case 'list':
         return `<div class="b">${h}${list(b.items)}</div>`;
       case 'image':
-        return `<figure class="b img"><a href="${esc(b.src)}" target="_blank" rel="noopener"><img src="${esc(b.src)}" alt="${esc(b.alt || '')}" loading="lazy"></a>${b.caption ? `<figcaption>${b.caption}</figcaption>` : ''}</figure>`;
+        return `<figure class="b img${b.invert ? ' inv' : ''}"><a href="${esc(b.src)}" target="_blank" rel="noopener"><img src="${esc(b.src)}" alt="${esc(b.alt || '')}" loading="lazy"></a>${b.caption ? `<figcaption>${b.caption}</figcaption>` : ''}</figure>`;
       case 'code':
         return `<div class="b">${h}<pre class="code"><code>${esc(b.body)}</code></pre></div>`;
       default:
